@@ -218,6 +218,28 @@
 
 ---
 
+## Lab Assignment 10: Beat-Level Arrhythmia Classification on MIT-BIH (RNN vs. LSTM vs. GRU)
+
+**Notebook:** [`Lab_Assignment_10_AI_in_Healthcare.ipynb`](Lab_Assignment_10_AI_in_Healthcare.ipynb)  
+**Dataset:** MIT-BIH Arrhythmia Database (PhysioNet `mitdb` — 48 two-lead ECG recordings, 360 Hz, 47 subjects)
+
+### What Was Asked
+
+> Build a complete beat-level arrhythmia classifier on the MIT-BIH Arrhythmia Database and compare three recurrent architectures — RNN, LSTM, and GRU:
+> - **Task 1: Data Acquisition and Exploration** — Download MIT-BIH (48 two-lead recordings, 360 Hz) via `wfdb`, plot signals, check AAMI class distribution (`N`, `S`, `V`, `F`, `Q`), and remove paced records and non-beat annotations.
+> - **Task 2: Data Preprocessing** — Apply 0.5–40 Hz bandpass filtering, extract fixed-length windows around each R-peak, use raw beat morphology + optional RR-interval features, normalize, create inter-patient train/val/test splits, and handle class imbalance.
+> - **Task 3: Model Training and Evaluation** — Build comparable RNN, LSTM, and GRU classifiers, train with identical settings and early stopping, and compare accuracy, precision, recall, F1, and confusion matrices on the test set.
+
+### What We Did
+
+| Task | Requirement | Implementation |
+|------|-------------|----------------|
+| **Task 1: Acquisition & Exploration** | Download MIT-BIH via `wfdb`, inspect signals, AAMI mapping, remove paced & non-beat annotations | Downloaded all 48 records via `wfdb`, mapped beat annotations to AAMI EC57 (`N`, `S`, `V`, `F`, `Q`), removed 4 paced records (`102`, `104`, `107`, `217`) and non-beat symbols, plotted 2-lead ECG waveforms and class imbalance |
+| **Task 2: Preprocessing & Inter-Patient Split** | 0.5–40 Hz bandpass, R-peak segmentation, RR features, normalization, inter-patient split, class imbalance | Applied 4th-order Butterworth 0.5–40 Hz `filtfilt` bandpass filter, segmented 252-sample R-peak windows (downsampled 4× to 63 timesteps), extracted 4 RR-interval features (`pre_rr`, `post_rr`, `local_rr`, `rr_ratio`), per-beat z-score + `StandardScaler` on Train, De Chazal et al. (2004) inter-patient DS1 (17 Train / 5 Val) vs. DS2 (22 Test, 49,692 beats), capped majority `N` beats in training + smoothed inverse-frequency loss weights |
+| **Task 3: RNN vs. LSTM vs. GRU** | Comparable architectures, identical training + early stopping, test comparison & confusion matrices | Built unified 2-layer `BeatRecurrentClassifier` (`RNN`, `LSTM`, `GRU`) with RR-interval fusion, trained with `AdamW` (`lr=1e-3`) and `EarlyStopping(patience=4)` on Val Macro-F1, compared DS2 test Accuracy, Macro/Weighted Precision, Recall, F1, and 3-panel Confusion Matrices (`GRU` achieved highest Macro-F1 `0.4398`, `LSTM` `0.4329`, `RNN` `0.4261`) |
+
+---
+
 ## Tech Stack
 
 | Component | Technology |
@@ -226,7 +248,7 @@
 | Data Processing | NumPy, Pandas, SciPy |
 | Visualization | Matplotlib, Seaborn, WordCloud, pyLDAvis |
 | Machine Learning | Scikit-Learn (Logistic Regression, SVM, KNN, Random Forest, Gradient Boosting, MLP, LDA) |
-| Deep Learning | PyTorch 3D CNN (Lab 9), PyTorch 2D CNN (Lab 6), TensorFlow/Keras (Lab 7) |
+| Deep Learning | PyTorch RNN/LSTM/GRU (Lab 10), PyTorch 3D CNN (Lab 9), PyTorch 2D CNN (Lab 6), TensorFlow/Keras (Lab 7) |
 | Hyperparameter Tuning | Scikit-Learn GridSearchCV + SciKeras KerasClassifier |
 | Image Processing | Pillow, Scikit-Image (HOG, LBP, GLCM) |
 | Signal Processing | WFDB (ECG), SciPy Signal |
@@ -235,6 +257,6 @@
 
 ---
 
-*All notebooks (Lab 1 through Lab 9) are fully executed with outputs and include Hinglish code explanations for each cell.*
+*All notebooks (Lab 1 through Lab 10) are fully executed with outputs and include Hinglish code explanations for each cell.*
 
 
